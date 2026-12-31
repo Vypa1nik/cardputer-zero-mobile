@@ -135,6 +135,7 @@ On 2026-12-31 the latest stable ZeroDesk release was **0.4.3**; **0.5.0-beta** w
 - **First frame looks old:** both clients open overlapping streams to work around stale frames seen with 0.4.2. They do not detect the server version. An adaptive key-release pulse (code 766) requests fresher frames during activity and backs off under load. A quiet screen should continue answering pings.
 - **Files:** deletion means moving to Trash. If the device cannot move an item there, the client must not permanently delete it instead. Terminal commands are not covered by this safeguard.
 - **Xcode:** If you see `could not build Objective-C module 'SwiftShims'`, check the cache location. The project pins SwiftTerm to 1.10.1. Use the scripts if the global Swift/Clang module cache is unavailable. They put the cache in `build/mc`.
+- **Android build cache:** the Kotlin Gradle plugin 2.1.20 has an [open advisory about untrusted build cache metadata](https://github.com/advisories/GHSA-r937-wjx7-w2jp). This project configures no remote build cache. Build only trusted code and do not share a writable cache.
 - **Testing:** use [the mock runner](CONTRIBUTING.md) for Wi-Fi and store tests, never a real install or a real password. The loopback server is a separate test tool. The app’s address field does not accept loopback.
 
 ## For developers
