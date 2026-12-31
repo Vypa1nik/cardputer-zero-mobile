@@ -30,10 +30,16 @@ public struct ZeroFolder: Decodable, Sendable {
 }
 
 public enum FileName {
+    /// Whether the name stays a single path component. Compare scalars because a
+    /// combining mark after "/" hides it from a character search.
+    static func isComponent(_ name: String) -> Bool {
+        !name.isEmpty && name != "." && name != ".." && !name.unicodeScalars.contains { $0 == "/" || $0.value == 0 }
+    }
+
     /// Why the name is invalid, or nil if it can be used.
     public static func problem(_ name: String) -> String? {
         if name.isEmpty { return ZeroKitStrings.text("file.missingName") }
-        if name == "." || name == ".." || name.contains("/") || name.unicodeScalars.contains(where: { $0.value < 32 }) {
+        if !isComponent(name) || name.unicodeScalars.contains(where: { $0.value < 32 }) {
             return ZeroKitStrings.text("file.invalidName")
         }
         return name.utf8.count > 240 ? ZeroKitStrings.text("file.longName") : nil
@@ -84,6 +90,8 @@ public extension ZeroClient {
 
     /// Download a file into the specified folder on the phone.
     func download(_ file: ZeroFile, into folder: URL) async throws -> URL {
+        // The server chooses this name. Never let it point outside the folder.
+        guard FileName.isComponent(file.name) else { throw ZeroError.badResponse }
         let url = address.url("http", "/api/fs/get", query: ["path": file.path, "download": "1"])
         let (tmp, response) = try await Self.transfers.download(for: request(url))
         defer { try? FileManager.default.removeItem(at: tmp) }

@@ -117,6 +117,40 @@ final class MockServerTests: XCTestCase {
         XCTAssertFalse(events().contains("fs delete"))
     }
 
+    /// A combining mark after "/" forms one character, but the path still splits there.
+    func testNameCheckSeesSlashBeforeCombiningMark() {
+        XCTAssertNotNil(FileName.problem("../\u{301}x"))
+        XCTAssertNotNil(FileName.problem("a/\u{301}b"))
+        XCTAssertNil(FileName.problem("re\u{301}sume\u{301}.txt"))
+    }
+
+    /// A hostile server controls the listed name. It must never leave the chosen folder.
+    func testDownloadRejectsNamesOutsideTheFolder() async throws {
+        let c = paired
+        let base = FileManager.default.temporaryDirectory.appending(component: UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: base) }
+        let inner = base.appending(component: "inner")
+        try FileManager.default.createDirectory(at: inner, withIntermediateDirectories: true)
+        let victim = inner.appending(component: "victim.txt")
+        let source = base.appending(component: "source.txt")
+        try Data("hostile".utf8).write(to: source)
+        let remote = "name-\(UUID().uuidString).txt"
+        try await c.upload(source, as: remote, to: "/home/pi")
+        for name in ["", ".", "..", "../victim.txt", "../../escaped.txt", "../\u{301}escaped.txt", "a/b", "a\0b"] {
+            try FileManager.default.createDirectory(at: inner, withIntermediateDirectories: true)
+            try Data("keep".utf8).write(to: victim)
+            let json = try JSONSerialization.data(withJSONObject: ["name": name, "path": "/home/pi/" + remote, "dir": false, "size": 7])
+            let file = try JSONDecoder().decode(ZeroFile.self, from: json)
+            do {
+                _ = try await c.download(file, into: inner.appending(component: "download"))
+                XCTFail("Accepted \(name.debugDescription)")
+            } catch { XCTAssertEqual(ZeroError(error), .badResponse, name.debugDescription) }
+            XCTAssertEqual(try? Data(contentsOf: victim), Data("keep".utf8), "Damaged by \(name.debugDescription)")
+        }
+        XCTAssertEqual(Set(try FileManager.default.contentsOfDirectory(atPath: base.path)), ["inner", "source.txt"])
+        XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: inner.path), ["victim.txt"])
+    }
+
     func testWebPageInsteadOfJSON() async {
         do {
             let _: SystemInfo = try await paired.get("/api/neznama")
