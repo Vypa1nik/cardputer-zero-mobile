@@ -110,11 +110,13 @@ The tag and release lists were checked on 2026-12-31. The latest tagged stable r
 
 | ZeroDesk | Upstream source | Physical device evidence | Loopback coverage |
 | --- | --- | --- | --- |
-| [0.4.2](https://github.com/richardhxwang/ZeroDesk/blob/v0.4.2/agent/pair.go) | Compare code, then OK | Original iPhone client verified by the author; this port not verified | Legacy challenge, approval, authenticated requests, stale first frame |
+| [0.4.2](https://github.com/richardhxwang/ZeroDesk/blob/v0.4.2/agent/pair.go) | Compare code, then OK | Original iPhone client verified by the author; see the public client check below | Legacy challenge, approval, authenticated requests, stale first frame |
 | [0.4.3](https://github.com/richardhxwang/ZeroDesk/blob/v0.4.3/agent/pair.go) | Same pairing handler as 0.4.2 | Not verified | Same shared legacy fixture, not a separate server installation |
 | [0.5.0-beta](https://github.com/richardhxwang/ZeroDesk/blob/v0.5.0-beta/agent/pair.go) | `confirm: code` by default, configurable `ok`; [30-day sliding session](https://github.com/richardhxwang/ZeroDesk/blob/v0.5.0-beta/agent/sessions.go) | Not verified | Both confirmation modes, waiting, approval, cleared cookies and authenticated request; no 30-day endurance test |
 
-The iPhone Release build was installed and launched alongside the original app. Pairing, a changing screen and menu input on real hardware are separate checks; the screenshots do not prove them. Android has JVM and host UI coverage, not a physical phone test.
+**Physical iPhone check (1.0.0, build 1).** The author paired the Release app with a real CardputerZero over Tailscale. Arrow taps moved the menu selection on both displays, including after leaving and reopening Screen. This exercised HTTP pairing and the live WebSocket with the scoped ATS exception. The server tag was not recorded for this run, so the result is not attributed to a specific release.
+
+**Other checks.** Android was tested on the JVM and its Compose screens were rendered on a Mac. No physical Android run is claimed. Store installation and Wi-Fi saving were tested only with local fixtures.
 
 ## Make it yours
 
