@@ -1,0 +1,29 @@
+/* Screen and terminal */
+"screen.rejected" = "Zero didn’t accept the key press.";
+"screen.unsupported" = "The Zero keyboard doesn’t have a key for “%@”.";
+"terminal.newShell" = "New shell";
+
+/* Wi-Fi */
+"wifi.missingName" = "Enter a network name.";
+"wifi.longName" = "Network names can be up to 32 bytes long.";
+"wifi.passwordLength" = "Use 8 to 63 bytes or 64 hexadecimal digits for the Wi-Fi password.";
+"wifi.noDetails" = "No details available.";
+
+/* Files */
+"file.missingName" = "Enter a name.";
+"file.invalidName" = "Names can’t contain a slash or control characters, or be just . or ..";
+"file.longName" = "The name is too long.";
+"file.denied" = "ZeroDesk doesn’t have permission to do that.";
+"file.missing" = "This item is no longer on the Zero.";
+"file.noTrash" = "Items on this drive can’t be moved to the trash. Nothing was deleted.";
+"file.exists" = "An item with this name already exists.";
+
+/* Store */
+"install.downloading" = "Downloading";
+"install.dependencies" = "Downloading dependencies";
+"install.installing" = "Installing";
+"install.checking" = "Checking dependencies";
+"install.wrongPassword" = "Check your Zero password and try again.";
+"install.busy" = "Zero is installing another app. Try again when it finishes.";
+"install.interrupted" = "The connection was lost during installation. Check the store to see if the app was installed. If not, try again.";
+"install.failed" = "Zero couldn’t install the app: %@";
