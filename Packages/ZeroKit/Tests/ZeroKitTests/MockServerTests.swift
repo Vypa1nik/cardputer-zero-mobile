@@ -232,9 +232,9 @@ final class MockServerTests: XCTestCase {
         try await Task.sleep(for: .milliseconds(500))
         XCTAssertEqual(pulses(), quiet, "An idle display must not trigger pulses")
         link.tap(ZeroKey.right)
-        try await Task.sleep(for: .milliseconds(500))
-        XCTAssertGreaterThan(pulses() - quiet, 15)
-        try await Task.sleep(for: .milliseconds(900))
+        // ProtocolTests checks the exact intervals. A count per second here would only measure the machine.
+        try await wait("pulses after a key") { pulses() > quiet }
+        try await Task.sleep(for: .milliseconds(1400))
         let after = pulses()
         try await Task.sleep(for: .milliseconds(400))
         XCTAssertEqual(pulses(), after)

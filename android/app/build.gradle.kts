@@ -74,6 +74,7 @@ androidComponents.onVariants { variant ->
 // Do not reuse a run that skipped the loopback tests when a fixture becomes available.
 // Only track availability: endpoints and secrets never enter the Gradle input snapshot.
 tasks.withType<Test>().configureEach {
+    testLogging { exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL }
     val fixtures = listOf("ZERO_MOCK_PORT", "ZERO_MOCK_BETA_PORT", "ZERO_MOCK_OK_PORT").map {
         providers.environmentVariable(it).isPresent
     }
