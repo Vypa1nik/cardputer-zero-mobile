@@ -9,8 +9,11 @@ from http.cookies import SimpleCookie
 import secrets
 import asyncio, base64, email, fcntl, hashlib, json, os, pty, struct, subprocess, sys, tempfile, termios, urllib.parse
 
+TOKEN = os.environ.get("ZERO_MOCK_KEY", "")
+if len(TOKEN) != 48 or any(c not in "0123456789abcdef" for c in TOKEN):
+    sys.exit("Invalid fixture key. Start the mock via Tools/test.py.")
 PORT, LOG = int(sys.argv[1]), open(sys.argv[2], "w", buffering=1)
-W, H, TOKEN = 320, 170, os.environ["ZERO_MOCK_KEY"]
+W, H = 320, 170
 MODE = sys.argv[3] if len(sys.argv) > 3 else "legacy"
 SESSION = "zd_token" if MODE == "legacy" else "zd_session"
 PAIR_KEY = secrets.token_hex(24)

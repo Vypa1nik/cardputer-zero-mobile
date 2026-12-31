@@ -8,6 +8,7 @@ import selectors
 import subprocess
 import sys
 import tempfile
+import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -36,6 +37,51 @@ def fixture(folder, mode, env):
             helper.stdout.close()
 
 
+def run_swift(options, env):
+    cache = ROOT / "build/mc"
+    cache.mkdir(parents=True, exist_ok=True)
+    env.update(CLANG_MODULE_CACHE_PATH=str(cache), SWIFTPM_MODULECACHE_OVERRIDE=str(cache))
+    # SwiftPM succeeds even for empty selections and skipped XCTest cases.
+    # On macOS its xUnit file can contain only the separate Swift Testing run.
+    passed = 0
+    skipped = []
+    cmd = ["swift", "test", "--package-path", "Packages/ZeroKit", *options]
+    with subprocess.Popen(cmd, cwd=ROOT, env=env, stdout=subprocess.PIPE,
+                          stderr=subprocess.STDOUT, text=True, errors="replace") as suite:
+        assert suite.stdout is not None
+        for line in suite.stdout:
+            print(line, end="", flush=True)
+            if line.startswith("Test Case '"):
+                if "' passed (" in line:
+                    passed += 1
+                elif "' skipped (" in line:
+                    skipped.append(line)
+        status = suite.wait()
+    if status:
+        return status
+    expected_skip = ("ZERO_SLOW" not in env and len(skipped) == 1 and
+                     "MockServerTests testQuietConnectionStaysOpen]" in skipped[0])
+    if not passed or (skipped and not expected_skip):
+        sys.exit("No passing XCTest cases or unexpected skips; check the fixture output above.")
+    return 0
+
+
+def run_android(options, env):
+    # Ignore stale XML (including a successful Gradle dry run).
+    results = ROOT / "android/app/build/test-results/testDebugUnitTest"
+    previous = {p: p.stat().st_mtime_ns for p in results.glob("TEST-*.xml")}
+    cmd = ["./gradlew", "--no-daemon", "testDebugUnitTest", *options]
+    status = subprocess.call(cmd, cwd=ROOT / "android", env=env)
+    if status:
+        return status
+    cases = [case for report in results.glob("TEST-*.xml")
+             if report.stat().st_mtime_ns != previous.get(report)
+             for case in ET.parse(report).iter("testcase")]
+    if not cases or any(case.find("skipped") is not None for case in cases):
+        sys.exit("No Android test results or unexpected skips; check testDebugUnitTest reports.")
+    return 0
+
+
 def main():
     os.umask(0o077)
     if len(sys.argv) < 2 or sys.argv[1] not in ("swift", "android"):
@@ -47,14 +93,8 @@ def main():
         for mode, name in [("legacy", "ZERO_MOCK"), ("code", "ZERO_MOCK_BETA"), ("ok", "ZERO_MOCK_OK")]:
             port, log = stack.enter_context(fixture(folder, mode, dict(env, TMPDIR=temp)))
             env[name + "_PORT"], env[name + "_LOG"] = port, log
-        if sys.argv[1] == "android":
-            return subprocess.call(["./gradlew", "--no-daemon", "testDebugUnitTest", *sys.argv[2:]],
-                                   cwd=ROOT / "android", env=env)
-        cache = ROOT / "build/mc"
-        cache.mkdir(parents=True, exist_ok=True)
-        env.update(CLANG_MODULE_CACHE_PATH=str(cache), SWIFTPM_MODULECACHE_OVERRIDE=str(cache))
-        return subprocess.call(["swift", "test", "--package-path", "Packages/ZeroKit", *sys.argv[2:]],
-                               cwd=ROOT, env=env)
+        suite = run_android if sys.argv[1] == "android" else run_swift
+        return suite(sys.argv[2:], env)
 
 
 if __name__ == "__main__":
