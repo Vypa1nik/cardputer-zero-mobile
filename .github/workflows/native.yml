@@ -1,0 +1,34 @@
+name: Native checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  ios:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Run ZeroKit including the 75-second idle test
+        run: ZERO_SLOW=1 ./Tools/test.sh
+      - name: Build iOS without signing
+        run: ./Tools/build-ios.sh
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Install build tools
+        run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+      - name: Run Android unit tests with loopback fixtures
+        run: python3 Tools/test.py android
+      - name: Build unsigned release APK
+        working-directory: android
+        run: ./gradlew --no-daemon assembleRelease

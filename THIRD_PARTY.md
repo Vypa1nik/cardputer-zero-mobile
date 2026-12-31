@@ -55,3 +55,14 @@ NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
 LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
 OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
 WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+## Android and build dependencies
+
+Kotlin and kotlinx.coroutines (JetBrains), Jetpack Compose and AndroidX (Android Open Source Project), OkHttp and Okio (Square), and the Gradle wrapper (Gradle) use the [Apache License 2.0](licenses/Apache-2.0.txt). See the dependency declarations and each distribution for full upstream notices.
+
+- https://github.com/JetBrains/kotlin
+- https://github.com/Kotlin/kotlinx.coroutines
+- https://github.com/androidx/androidx
+- https://github.com/square/okhttp
+- https://github.com/square/okio
+- https://github.com/gradle/gradle
