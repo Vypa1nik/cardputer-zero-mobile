@@ -1,0 +1,8 @@
+// Shared by Xcode and Gradle. Use literal values (no quotes).
+APP_NAME = Cardputer Zero
+PRODUCT_BUNDLE_IDENTIFIER = org.example.cardputerzero
+ANDROID_APPLICATION_ID = org.example.cardputerzero
+DEVELOPMENT_TEAM =
+MARKETING_VERSION = 1.0.0
+CURRENT_PROJECT_VERSION = 1
+#include? "Local.xcconfig"

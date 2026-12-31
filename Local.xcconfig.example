@@ -1,0 +1,7 @@
+// Copy to Local.xcconfig at the repository root. Use your own unique IDs.
+APP_NAME = Cardputer Zero
+PRODUCT_BUNDLE_IDENTIFIER = com.example.mycardputerzero
+ANDROID_APPLICATION_ID = com.example.mycardputerzero
+DEVELOPMENT_TEAM =
+MARKETING_VERSION = 1.0.0
+CURRENT_PROJECT_VERSION = 1
