@@ -4,6 +4,7 @@ import SwiftUI
 /// Save Wi-Fi settings on Zero without persisting passwords on the phone.
 struct WifiView: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.scenePhase) private var scene
     @State private var networks: [WifiNetwork]?
     @State private var error: ZeroError?
     @State private var ssid = ""
@@ -77,6 +78,8 @@ struct WifiView: View {
         .navigationBarTitleDisplayMode(.inline)
         .task { await load() }
         .refreshable { await load() }
+        // Keep a revealed password out of the app switcher snapshot.
+        .onChange(of: scene) { _, phase in if phase != .active { visible = false } }
         .onDisappear {
             admin = ""
             password = ""
