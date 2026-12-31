@@ -2,7 +2,7 @@
 
 ## ZeroDesk (including the app icon)
 
-https://github.com/richardhxwang/ZeroDesk
+This independent client is not an official product of M5Stack or the ZeroDesk authors. Both builds use the light Cardputer artwork from [ZeroDesk](https://github.com/richardhxwang/ZeroDesk) for the launcher icon. See the [source artwork](https://github.com/richardhxwang/ZeroDesk/blob/v0.4.3/design/icon-gen/cardputer-light.png) and the [project license](https://github.com/richardhxwang/ZeroDesk/blob/v0.4.3/LICENSE). The server and web desktop are not distributed here.
 
 MIT License
 
@@ -28,7 +28,7 @@ SOFTWARE.
 
 ## SwiftTerm 1.10.1 (iOS terminal)
 
-https://github.com/migueldeicaza/SwiftTerm
+[SwiftTerm source and license](https://github.com/migueldeicaza/SwiftTerm/blob/5c83a9d214e7354697624c11deb4e488bdcfabad/LICENSE)
 
 MIT License
 
@@ -56,13 +56,21 @@ LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
 OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
 WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
-## Android and build dependencies
+## Android runtime dependencies
 
-Kotlin and kotlinx.coroutines (JetBrains), Jetpack Compose and AndroidX (Android Open Source Project), OkHttp and Okio (Square), and the Gradle wrapper (Gradle) use the [Apache License 2.0](licenses/Apache-2.0.txt). See the dependency declarations and each distribution for full upstream notices.
+The [Android app](android/app/build.gradle.kts) resolves the following library families under the [Apache License 2.0](licenses/Apache-2.0.txt):
 
-- https://github.com/JetBrains/kotlin
-- https://github.com/Kotlin/kotlinx.coroutines
-- https://github.com/androidx/androidx
-- https://github.com/square/okhttp
-- https://github.com/square/okio
-- https://github.com/gradle/gradle
+- [AndroidX](https://github.com/androidx/androidx), including Jetpack Compose, Material components and icons, Activity and Lifecycle.
+- [Kotlin](https://github.com/JetBrains/kotlin), [kotlinx.coroutines](https://github.com/Kotlin/kotlinx.coroutines) and [JetBrains annotations](https://github.com/JetBrains/java-annotations).
+- [OkHttp](https://github.com/square/okhttp) 4.12.0 and [Okio](https://github.com/square/okio) 3.6.0 (Square).
+- [Guava ListenableFuture](https://github.com/google/guava) and [JSpecify](https://github.com/jspecify/jspecify).
+
+OkHttp also includes a compiled [Public Suffix List](https://publicsuffix.org/list/public_suffix_list.dat), under the [Mozilla Public License 2.0](licenses/MPL-2.0.txt). Keep its [notice](https://github.com/square/okhttp/blob/parent-4.12.0/okhttp/src/main/resources/okhttp3/internal/publicsuffix/NOTICE) with the data.
+
+## Build and test tools
+
+- The checked-in [Gradle wrapper](https://github.com/gradle/gradle) is Apache-2.0. See the [Gradle distribution notice](licenses/Gradle-NOTICE.txt). The full distribution and the Android and Kotlin build plugins are downloaded separately.
+- SwiftTerm’s `termcast` tool depends on [Swift Argument Parser 1.8.2](https://github.com/apple/swift-argument-parser/blob/6a52f3251125d74daf04fcbd5e6f08a75d074382/LICENSE.txt) (Apache-2.0 with Runtime Library Exception). It is resolved by SwiftPM, not linked by the SwiftTerm library target.
+- Android JVM tests additionally use [JUnit 4](https://github.com/junit-team/junit4) (EPL-1.0), [Hamcrest Core](https://github.com/hamcrest/JavaHamcrest) (BSD), [JSON-java](https://github.com/stleary/JSON-java) (public domain) and kotlinx.coroutines-test (Apache-2.0). They are not app dependencies.
+
+When distributing a binary, include the project license and applicable notices and license texts with it. Building an unsigned app alone does not provide all these documents to recipients.
