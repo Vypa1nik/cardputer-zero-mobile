@@ -6,9 +6,17 @@
 
 **Control your CardputerZero from an iPhone or Android phone.** Open an app on the Zero, see its display on your phone and use the on-screen keys to navigate. The program keeps running on the Zero. Your phone acts as its display and keyboard.
 
-[Interface](#interface) · [Build for iPhone](#iphone) · [Build for Android](#android) · [Pair your Zero](#pair-with-your-zero) · [Customize](#make-it-yours) · [Compatibility](#compatibility)
+[Screenshots](#iphone-screenshots) · [Interface](#interface) · [Build for iPhone](#iphone) · [Build for Android](#android) · [Pair your Zero](#pair-with-your-zero) · [Customize](#make-it-yours) · [Compatibility](#compatibility)
 
 The clients use SwiftUI on iOS and Jetpack Compose on Android. Both connect to [ZeroDesk CP0](https://github.com/richardhxwang/ZeroDesk) over Tailscale. If your Zero already runs ZeroDesk, you don't need to install anything else on it for this app.
+
+## iPhone screenshots
+
+| First connection | Screen controls | File browser |
+| :---: | :---: | :---: |
+| [![Setup with an empty Tailscale address field](docs/screenshots/ios-setup.png)](docs/screenshots/ios-setup.png) | [![Screen tab with a color test pattern, directional pad and OK button](docs/screenshots/ios-controls.png)](docs/screenshots/ios-controls.png) | [![Files tab showing example folders and file sizes](docs/screenshots/ios-files.png)](docs/screenshots/ios-files.png) |
+
+Captured on a physical iPhone using an offline build. The display shows a test pattern and the file list contains sample data. Select an image to open it at full size.
 
 ## Interface
 
