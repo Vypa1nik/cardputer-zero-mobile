@@ -1,0 +1,7 @@
+"connection.unauthorized" = "Your session is no longer valid. Pair again on the Zero.";
+"connection.unreachable" = "Zero did not respond. Check its address and Tailscale on both devices.";
+"connection.ats" = "iOS blocked this connection. Check the Tailscale range in Info.plist.";
+"connection.contentType" = "Expected JSON from ZeroDesk. Check the address and port.";
+"connection.invalid" = "Unexpected ZeroDesk response. Check the service and its version.";
+"connection.unspecified" = "No error details provided.";
+"connection.server" = "ZeroDesk error %ld: %@";
