@@ -26,7 +26,7 @@ jobs:
           distribution: temurin
           java-version: '21'
       - name: Install build tools
-        run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+        run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0"'
       - name: Run Android unit tests with loopback fixtures
         run: python3 Tools/test.py android
       - name: Build unsigned release APK
