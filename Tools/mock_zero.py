@@ -228,7 +228,9 @@ STORE = {"source": "github", "apps": [
 async def install(w, body, reply):
     """Riadky ako agent/store.go. Heslo sa do dennika nepise."""
     m = json.loads(body)
-    if m["id"] not in ("ok", "bad", "cut"):
+    if m["id"] == "echo500":
+        return reply(500, {"error": "sudo: " + m["password"]})
+    if m["id"] not in ("ok", "bad", "cut", "echo"):
         return reply(409, {"error": "another app is being installed"}) if m["id"] == "busy" else reply(404, {"error": "no such app"})
     if m["password"] != "tajné \"heslo\\":
         return reply(403, {"error": "wrong password", "need_password": True})
@@ -238,6 +240,9 @@ async def install(w, body, reply):
         lines += ["processing: install: doom", "status: doom: unpacked", "processing: configure: doom", "status: doom: installed", "", "[exit] 0"]
     elif m["id"] == "bad":
         lines += ["Reading package lists...", "E: Unable to locate package libfoo", "", "[exit] exit status 100"]
+    elif m["id"] == "echo":
+        # A control character must not hide the password from masking.
+        lines += ["E: sudo: " + m["password"], "E: sudo: " + m["password"][:2] + "\x1b" + m["password"][2:], "[exit] 1"]
     for l in lines:
         b = (l + "\n").encode()
         w.write(b"%x\r\n%s\r\n" % (len(b), b))
@@ -300,6 +305,21 @@ async def handle(r, w):
                         "diskTotal": 32000000000, "diskFree": 8000000000, "tempC": 40.0})
         elif path == "/fixture/redirect":
             reply(302, {}, "Location: /api/sys\r\n")
+        elif path == "/fixture/huge":
+            w.write(b"HTTP/1.1 200 X\r\nContent-Type: application/json\r\nConnection: close\r\n\r\n")
+            for _ in range(64):
+                w.write(b" " * (1 << 20))
+                await w.drain()
+            print("huge sent", file=LOG)
+            w.write(b"{}")
+        elif path == "/fixture/slow":
+            # Always active, never finished within a reasonable time.
+            w.write(b"HTTP/1.1 200 X\r\nContent-Type: application/json\r\nConnection: close\r\n\r\n")
+            for _ in range(45):
+                w.write(b" ")
+                await w.drain()
+                await asyncio.sleep(1)
+            w.write(b"{}")
         elif path == "/api/apps/home":
             reply(200, {"stopped": False})
         elif path == "/api/fs/get":

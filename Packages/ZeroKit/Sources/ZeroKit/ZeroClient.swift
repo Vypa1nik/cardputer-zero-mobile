@@ -173,7 +173,8 @@ public struct ZeroClient: Sendable {
     public let credential: ZeroCredential?
 
     /// Only the app’s credential store may persist the session.
-    private static func makeSession(timeout: TimeInterval) -> URLSession {
+    /// `timeout` limits the silence between packets, `total` the whole exchange.
+    private static func makeSession(timeout: TimeInterval, total: TimeInterval? = nil) -> URLSession {
         let c = URLSessionConfiguration.ephemeral
         c.httpCookieStorage = nil
         c.httpShouldSetCookies = false
@@ -182,10 +183,11 @@ public struct ZeroClient: Sendable {
         c.connectionProxyDictionary = [:]
         c.requestCachePolicy = .reloadIgnoringLocalCacheData
         c.timeoutIntervalForRequest = timeout
+        if let total { c.timeoutIntervalForResource = total }
         c.waitsForConnectivity = false
         return URLSession(configuration: c, delegate: NoRedirects(), delegateQueue: nil)
     }
-    private static let http = makeSession(timeout: 10)
+    private static let http = makeSession(timeout: 10, total: 30)
     static let transfers = makeSession(timeout: 60)
     private static let sockets = makeSession(timeout: 30)
     static let installs = makeSession(timeout: 20 * 60)
@@ -207,6 +209,20 @@ public struct ZeroClient: Sendable {
         return r
     }
 
+    /// Stop reading before a faulty or hostile server can fill the memory.
+    static func read(_ request: URLRequest, in session: URLSession, limit: Int = 8 << 20) async throws -> (Data, URLResponse) {
+        let (bytes, response) = try await session.bytes(for: request)
+        var data = Data()
+        for try await byte in bytes {
+            guard data.count < limit else {
+                bytes.task.cancel()
+                throw ZeroError.badResponse
+            }
+            data.append(byte)
+        }
+        return (data, response)
+    }
+
     /// An unknown route can return the web UI with status 200.
     static func check(_ data: Data, _ response: URLResponse) throws -> HTTPURLResponse {
         guard let http = response as? HTTPURLResponse else { throw ZeroError.badResponse }
@@ -221,7 +237,7 @@ public struct ZeroClient: Sendable {
     }
 
     private func send<T: Decodable>(_ request: URLRequest, as: T.Type) async throws -> (T, HTTPURLResponse) {
-        let (data, response) = try await Self.http.data(for: request)
+        let (data, response) = try await Self.read(request, in: Self.http)
         let http = try Self.check(data, response)
         return (try JSONDecoder().decode(T.self, from: data), http)
     }
@@ -238,7 +254,7 @@ public struct ZeroClient: Sendable {
               url.host == address.host, url.port == address.port else { throw ZeroError.badResponse }
         var r = request(url)
         r.timeoutInterval = timeout
-        let (data, response) = try await session.data(for: r)
+        let (data, response) = try await Self.read(r, in: session, limit: 4 << 20)
         guard let http = response as? HTTPURLResponse else { throw ZeroError.badResponse }
         if http.statusCode == 401 { throw ZeroError.unauthorized }
         guard http.statusCode == 200, http.mimeType?.hasPrefix("image/") == true else { throw ZeroError.badResponse }
@@ -258,7 +274,7 @@ public struct ZeroClient: Sendable {
     /// Never send a stored session for discovery. A 200 (including HTML) is not a challenge.
     public func verifyServer() async throws {
         let probe = ZeroClient(address: address, credential: nil)
-        let (data, response) = try await Self.http.data(for: probe.request(address.url("http", "/api/sys")))
+        let (data, response) = try await Self.read(probe.request(address.url("http", "/api/sys")), in: Self.http)
         try Self.verifyChallenge(data, response)
     }
 

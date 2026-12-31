@@ -135,7 +135,7 @@ extension ZeroClient {
         }
         var r = request(address.url("http", "/api/store/catalog", query: refresh ? ["refresh": "1"] : [:]))
         r.timeoutInterval = 95
-        let (data, response) = try await Self.transfers.data(for: r)
+        let (data, response) = try await Self.read(r, in: Self.transfers)
         _ = try Self.check(data, response)
         return try JSONDecoder().decode(R.self, from: data).apps?.compactMap(\.app) ?? []
     }
@@ -146,6 +146,12 @@ extension ZeroClient {
     /// Send the password only in the request body and never store it.
     /// Do not cancel this task: the Zero stops installing when the connection closes.
     public func install(id: String, password: String, progress: @MainActor @Sendable (InstallLog) -> Void) async throws {
+        /// Error text comes from the server and can repeat the password. Clean it first so a control character cannot split it.
+        func masked(_ text: String) -> String {
+            var clean = text
+            clean.unicodeScalars.removeAll { $0 != "\n" && $0.properties.generalCategory == .control }
+            return clean.replacingOccurrences(of: password, with: "•••")
+        }
         var r = request(address.url("http", "/api/store/install"))
         r.httpMethod = "POST"
         r.timeoutInterval = 20 * 60
@@ -157,7 +163,8 @@ extension ZeroClient {
             var data = Data()
             for try await b in bytes { data.append(b); if data.count > 65_536 { break } }
             do { _ = try Self.check(data, response) } catch ZeroError.server(403, _) { throw InstallError.wrongPassword
-            } catch ZeroError.server(409, _) { throw InstallError.busy }
+            } catch ZeroError.server(409, _) { throw InstallError.busy
+            } catch ZeroError.server(let status, let message) { throw ZeroError.server(status: status, message: masked(message)) }
             throw ZeroError.badResponse
         }
         var log = InstallLog()
@@ -170,6 +177,6 @@ extension ZeroClient {
             }
         } catch { if log.exit == nil { throw InstallError.interrupted } }
         guard log.exit != nil else { throw InstallError.interrupted }
-        guard log.succeeded else { throw InstallError.failed(log.failure) }
+        guard log.succeeded else { throw InstallError.failed(masked(log.failure)) }
     }
 }

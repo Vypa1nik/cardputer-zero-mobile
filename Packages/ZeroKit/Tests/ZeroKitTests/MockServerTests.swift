@@ -297,6 +297,41 @@ final class MockServerTests: XCTestCase {
         XCTAssertEqual(missing as? ZeroError, .server(status: 404, message: "no such app"))
     }
 
+    /// The server knows the password it was sent, so its error text can contain it.
+    func testInstallErrorsNeverShowThePassword() async {
+        let password = "tajné \"heslo\\"
+        for id in ["echo", "echo500"] {
+            do {
+                try await paired.install(id: id, password: password) { _ in }
+                XCTFail("\(id) must fail")
+            } catch {
+                let text = (error as? InstallError)?.text ?? ZeroError(error).text
+                XCTAssertTrue(text.contains("sudo: •••"), "Keep the rest of the error for \(id)")
+                XCTAssertFalse(text.contains("heslo"), "Password shown for \(id)")
+            }
+        }
+    }
+
+    func testOversizedReplyIsRejected() async {
+        struct Empty: Decodable {}
+        do {
+            _ = try await paired.get("/fixture/huge", as: Empty.self)
+            XCTFail("An oversized reply must fail")
+        } catch { XCTAssertEqual(ZeroError(error), .badResponse) }
+        XCTAssertFalse(events().contains("huge sent"), "Stop reading instead of buffering everything")
+    }
+
+    /// The session timeout alone only limits the silence between packets.
+    func testSlowReplyHasATotalTimeLimit() async {
+        struct Empty: Decodable {}
+        let start = ContinuousClock.now
+        do {
+            _ = try await paired.get("/fixture/slow", as: Empty.self)
+            XCTFail("A trickled reply must time out")
+        } catch { XCTAssertEqual(ZeroError(error), .unreachable) }
+        XCTAssertLessThan(ContinuousClock.now - start, .seconds(35))
+    }
+
     func testTerminalWithoutKeyFailsWithoutRetry() async throws {
         let link = TerminalLink()
         link.start(ZeroClient(address: address, credential: nil))
