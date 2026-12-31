@@ -71,7 +71,7 @@ For a local build, edit **only `Local.xcconfig`**, which Git ignores. The tests 
 
 ### iPhone
 
-Use a Mac with full Xcode selected, the iOS SDK, Git and Python 3.9+. The project format requires Xcode 16 or newer; use a current version for the SDK and Swift packages. The target requires **iOS 17+**. From the repository root:
+Use a Mac with full Xcode selected, the iOS SDK, Git and Python 3.9+. The project format requires Xcode 16 or newer; use a current version for the SDK and Swift packages. SwiftTerm compiles a Metal shader. If Xcode reports a missing Metal toolchain, run `xcodebuild -downloadComponent MetalToolchain`. The target requires **iOS 17+**. From the repository root:
 
 ```sh
 ZERO_SLOW=1 ./Tools/test.sh
@@ -79,7 +79,7 @@ ZERO_SLOW=1 ./Tools/test.sh
 open ios/CardputerZero.xcodeproj
 ```
 
-The script builds an unsigned Release app; it does not install it. For your phone, add your account in Xcode Settings, use the matching team in `Local.xcconfig`, connect and unlock the phone, enable Developer Mode if prompted, choose the **CardputerZero** scheme and the phone, then press Run. Trust your developer certificate in Settings if required. Personal Team provisioning expires; run from Xcode again to renew it. Never commit signing material.
+The script builds an unsigned Release app; it does not install it. It skips the trust prompt for `SwiftTermBuildInfoPlugin`, which records the SwiftTerm Git version at build time. In Xcode, review and approve that plug-in when asked. For your phone, add your account in Xcode Settings, use the matching team in `Local.xcconfig`, connect and unlock the phone, enable Developer Mode if prompted, choose the **CardputerZero** scheme and the phone, then press Run. Trust your developer certificate in Settings if required. Personal Team provisioning expires; run from Xcode again to renew it. Never commit signing material.
 
 ### Android
 
@@ -128,14 +128,14 @@ On 2026-12-31 the latest stable ZeroDesk release was **0.4.3**; **0.5.0-beta** w
 
 ## Troubleshooting and limits
 
-- **iPhone terminal:** SwiftTerm 1.10.1 has [known issues handling untrusted output](SECURITY.md#terminal-output). Avoid the Terminal tab if you cannot trust everything printed by the remote shell, including file contents.
+- **iPhone terminal:** treat remote output as [untrusted](SECURITY.md#terminal-output), including file contents.
 - **Cannot connect:** verify that both peers are online, the IP belongs to your Zero, port 8686 is reachable and ZeroDesk is running with authentication. A browser page, a redirect or HTML error is not an API response. Never work around errors by allowing all HTTP loads.
 - **Approval timed out or session rejected:** check the prompt on the physical Zero, cancel any stale request and pair again. Only one active Zero at a time is supported. Credentials are scoped to the endpoint. A multi-device switcher is a possible future extension.
 - **Black frame:** the Zero may have turned its display off. Press a key to wake it. The timeout is **Dark Time** in the Zero menu. Consider the current menu selection before pressing OK.
 - **First frame looks old:** both clients open overlapping streams to work around stale frames seen with 0.4.2. They do not detect the server version. An adaptive key-release pulse (code 766) requests fresher frames during activity and backs off under load. A quiet screen should continue answering pings.
 - **Files:** deletion means moving to Trash. If the device cannot move an item there, the client must not permanently delete it instead. Terminal commands are not covered by this safeguard.
-- **Xcode:** If you see `could not build Objective-C module 'SwiftShims'`, check the cache location. The project pins SwiftTerm to 1.10.1. Use the scripts if the global Swift/Clang module cache is unavailable. They put the cache in `build/mc`.
-- **Android build cache:** the Kotlin Gradle plugin 2.1.20 has an [open advisory about untrusted build cache metadata](https://github.com/advisories/GHSA-r937-wjx7-w2jp). This project configures no remote build cache. Build only trusted code and do not share a writable cache.
+- **Xcode:** If you see `could not build Objective-C module 'SwiftShims'`, check the cache location. The project pins SwiftTerm to 1.21.0. Use the scripts if the global Swift/Clang module cache is unavailable. They put the cache in `build/mc`.
+- **Android dependency verification failed:** Gradle checks each download against `android/gradle/verification-metadata.xml`. Do not turn the check off. After an intentional update, follow [Updating dependencies](CONTRIBUTING.md#updating-dependencies). Otherwise treat a mismatch as a possibly altered download.
 - **Testing:** use [the mock runner](CONTRIBUTING.md) for Wi-Fi and store tests, never a real install or a real password. The loopback server is a separate test tool. The app’s address field does not accept loopback.
 
 ## For developers
