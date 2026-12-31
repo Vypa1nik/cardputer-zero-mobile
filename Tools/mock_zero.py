@@ -81,8 +81,8 @@ async def serve(r, w, frozen):
 
 
 FAKE_NMCLI = """#!/bin/sh
-if [ "$2" = show ]; then [ "$4" = "Známa sieť" ]; exit; fi
-case "$*" in *zakazane*) echo "Error: Failed to add connection: Insufficient privileges $*" >&2; exit 4;; esac
+if [ "$2" = show ]; then [ "$4" = "Known café" ]; exit; fi
+case "$*" in *forbidden*) echo "Error: Failed to add connection: Insufficient privileges $*" >&2; exit 4;; esac
 for a in "$@"; do printf "[%s]" "$a" >> "$NMCLI_LOG"; done
 echo >> "$NMCLI_LOG"
 """
@@ -92,7 +92,7 @@ echo >> "$NMCLI_LOG"
 FAKE_SUDO = """#!/bin/sh
 echo "$*" >> "$NMCLI_LOG.sudo"
 IFS= read -r w
-[ "$w" = "tajné 'heslo\\" zera" ] || { echo "Sorry, try again." >&2; exit 1; }
+[ "$w" = "secrét 'horse\\" staple" ] || { echo "Sorry, try again." >&2; exit 1; }
 [ "$1 $2 $3" = "-S -k -p" ] || exit 2
 shift 4
 exec "$@"
@@ -226,13 +226,13 @@ STORE = {"source": "github", "apps": [
 
 
 async def install(w, body, reply):
-    """Riadky ako agent/store.go. Heslo sa do dennika nepise."""
+    """Same lines as agent/store.go. The password is never logged."""
     m = json.loads(body)
     if m["id"] == "echo500":
         return reply(500, {"error": "sudo: " + m["password"]})
     if m["id"] not in ("ok", "bad", "cut", "echo"):
         return reply(409, {"error": "another app is being installed"}) if m["id"] == "busy" else reply(404, {"error": "no such app"})
-    if m["password"] != "tajné \"heslo\\":
+    if m["password"] != "secrét \"horse\\":
         return reply(403, {"error": "wrong password", "need_password": True})
     w.write(b"HTTP/1.1 200 X\r\nContent-Type: text/plain; charset=utf-8\r\nTransfer-Encoding: chunked\r\n\r\n")
     lines = ["[download] 0", "[download] 50", "[download] 100"]

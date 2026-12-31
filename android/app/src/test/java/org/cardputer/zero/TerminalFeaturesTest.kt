@@ -16,10 +16,10 @@ class TerminalFeaturesTest {
 
     @Test fun terminalKeepsSplitUtf8AndStripsControlSequences() {
         val output = TerminalOutput()
-        for (b in "\u001b]0;title\u0007\u001b[32mčaj\u001b[0m\r\nabc\r12\u001b[K".encodeToByteArray()) {
+        for (b in "\u001b]0;title\u0007\u001b[32mcafé\u001b[0m\r\nabc\r12\u001b[K".encodeToByteArray()) {
             output.append(byteArrayOf(b))
         }
-        assertEquals("čaj\n12", output.text())
+        assertEquals("café\n12", output.text())
         output.append("\u001b[2J\u001b[Hnew".encodeToByteArray())
         assertEquals("new", output.text())
     }

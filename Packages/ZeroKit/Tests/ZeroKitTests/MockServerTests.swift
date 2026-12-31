@@ -53,22 +53,22 @@ final class MockServerTests: XCTestCase {
     func testWifiIsSavedAndPasswordNeverEchoed() async throws {
         func file(_ ext: String) -> String { (try? String(contentsOfFile: log + ext, encoding: .utf8)) ?? "" }
         let password = #"h'e"s $l`o\ 1"#
-        let admin = #"tajné 'heslo" zera"#
+        let admin = #"secrét 'horse" staple"#
         let first = try await WifiSaver.save(ssid: "Studio: \"5G\"", password: password, admin: admin, with: paired)
         XCTAssertEqual(first, .saved)
-        let open = try await WifiSaver.save(ssid: "Kaviareň", password: "", admin: admin, with: paired)
+        let open = try await WifiSaver.save(ssid: "Café", password: "", admin: admin, with: paired)
         XCTAssertEqual(open, .saved)
-        let known = try await WifiSaver.save(ssid: "Známa sieť", password: password, admin: admin, with: paired)
+        let known = try await WifiSaver.save(ssid: "Known café", password: password, admin: admin, with: paired)
         XCTAssertEqual(known, .known)
         let commands = file(".nmcli").split(separator: "\n").map(String.init)
         XCTAssertTrue(commands == [
             "[connection][add][type][wifi][ifname][*][con-name][Studio: \"5G\"][ssid][Studio: \"5G\"][wifi-sec.key-mgmt][wpa-psk][wifi-sec.psk][\(password)]",
-            "[connection][add][type][wifi][ifname][*][con-name][Kaviareň][ssid][Kaviareň]",
+            "[connection][add][type][wifi][ifname][*][con-name][Café][ssid][Café]",
         ], "Unexpected Wi-Fi configuration arguments")
         XCTAssertTrue(file(".term").contains("ZERO-SAVED"))
         XCTAssertFalse(file(".term").contains(password))
         XCTAssertFalse(file(".term").contains(Data(password.utf8).base64EncodedString()))
-        let wrong = try await WifiSaver.save(ssid: "Iná", password: password, admin: "zle", with: paired)
+        let wrong = try await WifiSaver.save(ssid: "Other", password: password, admin: "wrong", with: paired)
         XCTAssertEqual(wrong, .denied)
         for secret in [password, admin] {
             for ext in [".term", ".nmcli.sudo"] {
@@ -77,22 +77,22 @@ final class MockServerTests: XCTestCase {
             }
         }
         XCTAssertTrue(file(".nmcli.sudo").contains("ZERO-DATA"))
-        guard case .failed(let message) = try await WifiSaver.save(ssid: "Iná", password: "zakazane1", admin: admin, with: paired) else { return XCTFail() }
+        guard case .failed(let message) = try await WifiSaver.save(ssid: "Other", password: "forbidden1", admin: admin, with: paired) else { return XCTFail() }
         XCTAssertTrue(message.contains("Insufficient privileges"))
-        XCTAssertFalse(message.contains("zakazane1"))
+        XCTAssertFalse(message.contains("forbidden1"))
     }
 
     func testFilesRoundTrip() async throws {
         let c = paired
         let home = try await c.folder("")
         XCTAssertEqual(home.path, "/home/pi")
-        let dir = FileName.join(home.path, "Skúška; +&")
+        let dir = FileName.join(home.path, "Résumé; +&")
         try await c.makeFolder(dir)
         let local = FileManager.default.temporaryDirectory.appending(component: UUID().uuidString)
         var bytes = Data((0..<300_000).map { UInt8(truncatingIfNeeded: $0 &* 31) })
         bytes.append(Data("\r\n--zero-\r\n".utf8))
         try bytes.write(to: local)
-        let name = #"úlo"ha; \ 1+.bin"#
+        let name = #"étu"de; \ 1+.bin"#
         try await c.upload(local, as: name, to: dir)
         let first = try await c.folder(dir).entries.first
         var file = try XCTUnwrap(first)
@@ -101,7 +101,7 @@ final class MockServerTests: XCTestCase {
         XCTAssertEqual(try Data(contentsOf: back), bytes)
         XCTAssertEqual(back.lastPathComponent, name)
 
-        try await c.rename(file, to: "nový.bin")
+        try await c.rename(file, to: "café.bin")
         do { _ = try await c.download(file, into: local.appendingPathExtension("d")); XCTFail() } catch {
             XCTAssertEqual(ZeroError(error).fileText, "This item is no longer on the Zero.")
         }
@@ -110,7 +110,7 @@ final class MockServerTests: XCTestCase {
         }
         let second = try await c.folder(dir).entries.first
         file = try XCTUnwrap(second)
-        XCTAssertEqual(file.name, "nový.bin")
+        XCTAssertEqual(file.name, "café.bin")
         try await c.trash(file)
         let left = try await c.folder(dir).entries
         XCTAssertTrue(left.isEmpty)
@@ -278,7 +278,7 @@ final class MockServerTests: XCTestCase {
     }
 
     func testInstallReportsProgressAndEveryOutcome() async throws {
-        let password = "tajné \"heslo\\"
+        let password = "secrét \"horse\\"
         var seen: [Double] = []
         try await paired.install(id: "ok", password: password) { if let f = $0.fraction { seen.append(f) } }
         XCTAssertEqual(seen, seen.sorted())
@@ -289,7 +289,7 @@ final class MockServerTests: XCTestCase {
             do { try await paired.install(id: id, password: password) { _ in }; return nil } catch { return error }
         }
         let bad = await failure("bad", password), cut = await failure("cut", password)
-        let wrong = await failure("ok", "zle"), busy = await failure("busy", password), missing = await failure("nic", "")
+        let wrong = await failure("ok", "wrong"), busy = await failure("busy", password), missing = await failure("none", "")
         XCTAssertEqual(bad as? InstallError, .failed("E: Unable to locate package libfoo"))
         XCTAssertEqual(cut as? InstallError, .interrupted)
         XCTAssertEqual(wrong as? InstallError, .wrongPassword)
@@ -299,7 +299,7 @@ final class MockServerTests: XCTestCase {
 
     /// The server knows the password it was sent, so its error text can contain it.
     func testInstallErrorsNeverShowThePassword() async {
-        let password = "tajné \"heslo\\"
+        let password = "secrét \"horse\\"
         for id in ["echo", "echo500"] {
             do {
                 try await paired.install(id: id, password: password) { _ in }
@@ -307,7 +307,7 @@ final class MockServerTests: XCTestCase {
             } catch {
                 let text = (error as? InstallError)?.text ?? ZeroError(error).text
                 XCTAssertTrue(text.contains("sudo: •••"), "Keep the rest of the error for \(id)")
-                XCTAssertFalse(text.contains("heslo"), "Password shown for \(id)")
+                XCTAssertFalse(text.contains("horse"), "Password shown for \(id)")
             }
         }
     }

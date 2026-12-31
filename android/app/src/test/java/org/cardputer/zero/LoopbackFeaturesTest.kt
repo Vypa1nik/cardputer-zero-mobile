@@ -30,7 +30,7 @@ class LoopbackFeaturesTest {
     @Test fun installStatusAndTruncatedStream() = runBlocking {
         val api = endpoint()
         val app = api.featureCatalog(false).first { it.canInstall }
-        val password = "tajné \"heslo\\"
+        val password = "secrét \"horse\\"
         val progress = mutableListOf<Float>()
         api.installFeatureApp(app.copy(id = "ok"), password) { progress.add(it.fraction) }
         assertEquals(1f, progress.last())
@@ -93,13 +93,13 @@ class LoopbackFeaturesTest {
 
     @Test fun wifiUsesStdinAndDoesNotSwitchOrEchoSecrets() = runBlocking {
         val api = endpoint()
-        val admin = "tajné 'heslo\" zera"
+        val admin = "secrét 'horse\" staple"
         val network = "Test ' & ; network"
         val pass = "wifi ' \" x"
         assertEquals(R.string.feature_wifi_saved, api.saveFeatureWifi(network, pass, admin))
-        assertEquals(R.string.feature_wifi_known, api.saveFeatureWifi("Známa sieť", "", admin))
+        assertEquals(R.string.feature_wifi_known, api.saveFeatureWifi("Known café", "", admin))
         assertEquals(R.string.feature_denied, api.saveFeatureWifi(network, pass, "wrong"))
-        assertEquals(R.string.feature_wifi_failed, api.saveFeatureWifi("zakazane", pass, admin))
+        assertEquals(R.string.feature_wifi_failed, api.saveFeatureWifi("forbidden", pass, admin))
         val log = requireNotNull(System.getenv("ZERO_MOCK_LOG"))
         val calls = File("$log.nmcli").readText()
         assertTrue(calls.contains("[connection][add]"))
