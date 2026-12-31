@@ -1,14 +1,43 @@
+<p align="center">
+  <img src="ios/CardputerZero/Assets.xcassets/AppIcon.appiconset/icon-1024.png" width="104" alt="Cardputer Zero Mobile app icon">
+</p>
+
 # Cardputer Zero Mobile
 
-Native iPhone and Android remotes for a CardputerZero running [ZeroDesk CP0](https://github.com/richardhxwang/ZeroDesk). See the live display, move through menus, launch apps, manage files, open a terminal, check system status, browse the store and save Wi-Fi profiles. No custom agent or firmware is required.
+**Control your CardputerZero from an iPhone or Android phone.** Open an app on the Zero, see its display on your phone and use the on-screen keys to navigate. The program keeps running on the Zero. Your phone acts as its display and keyboard.
 
-Created by **Kristián Veselý**. This is an independent project, not an official product of M5Stack or the ZeroDesk authors. English interface and documentation.
+[Interface](#interface) · [Build for iPhone](#iphone) · [Build for Android](#android) · [Pair your Zero](#pair-with-your-zero) · [Customize](#make-it-yours) · [Compatibility](#compatibility)
+
+The clients use SwiftUI on iOS and Jetpack Compose on Android. Both connect to [ZeroDesk CP0](https://github.com/richardhxwang/ZeroDesk) over Tailscale. If your Zero already runs ZeroDesk, you don't need to install anything else on it for this app.
+
+## Interface
+
+The bottom bar separates the live controls from the tools you use to manage the Zero. For example, open **Apps**, pick an installed program and switch to **Screen** to control it. To bring a file back to your phone, open **Files** instead of typing a command.
+
+| Tab | What you can do |
+| --- | --- |
+| **Screen** | Watch the Zero's display, move through menus with the directional pad and press or hold a key. If the display goes dark, the keys still work. |
+| **Apps** | Browse installed apps and launch one on the Zero. Save your work before switching away from a running app. |
+| **Files** | Browse folders, upload or download files, create folders and rename items. Removing an item moves it to the Zero's Trash. |
+| **Terminal** | Open an interactive shell on the Zero. Try `uptime` to check how long the device has been running. Commands run on the Zero, not your phone. |
+| **Zero** | Check device status, including temperature, available memory and free storage. Manage the connection and find the device settings. |
+
+**Store and Wi-Fi.** Browse the ZeroDesk catalog and follow installation progress. To prepare for another network, save a Wi-Fi profile on the Zero without switching away from the current connection. Use the Wi-Fi form rather than pasting a password into the terminal.
+
+## Before you start
+
+- A CardputerZero with [ZeroDesk CP0](https://github.com/richardhxwang/ZeroDesk/releases) running and authentication enabled.
+- [Tailscale](https://tailscale.com/download) on the Zero and the phone, with permission to reach the ZeroDesk port (default `8686`).
+- Physical access to the Zero for the first pairing. You confirm the request on its keyboard.
+- A Mac with Xcode for the iPhone app, or an Android SDK and JDK for the Android app. Both builds use one local configuration file.
 
 ## Build your copy
 
-Use the HTTPS clone URL shown by **Code** on your copy of the repository. The command below uses a shell variable so forks need no source edits.
+Copy the HTTPS URL from **Code** on GitHub. From a terminal, run:
 
 ```sh
+printf 'Repository URL: '
+read -r REPOSITORY_URL
 git clone "$REPOSITORY_URL" cardputer-zero-mobile
 cd cardputer-zero-mobile
 cp Local.xcconfig.example Local.xcconfig
@@ -84,6 +113,19 @@ The tag and release lists were checked on 2026-12-31. The latest tagged stable r
 - **Xcode:** SwiftTerm is pinned to 1.10.1 to avoid the newer Metal toolchain requirement. Use the scripts if the global Swift/Clang module cache is unavailable. They put the cache in `build/mc`.
 - **Testing:** use [the mock runner](CONTRIBUTING.md) for Wi-Fi and store tests, never a real install or a real password. The loopback server and its test-only connection path are not part of the app.
 
-## License
+## For developers
+
+| Path | Start here to… |
+| --- | --- |
+| `ios/CardputerZero/` | Change the native iPhone screens, navigation and English copy. |
+| `Packages/ZeroKit/` | Work on the Swift protocol client, frame decoder and key handling independently of SwiftUI. |
+| `android/app/src/main/` | Change the Kotlin client, Compose screens and Android resources. |
+| [`Tools/mock_zero.py`](Tools/mock_zero.py) | See how the loopback fixtures model pairing, screen updates and device operations. |
+
+Read [CONTRIBUTING.md](CONTRIBUTING.md) to run the test suites. See [SECURITY.md](SECURITY.md) for private reporting and how to revoke access to a lost phone.
+
+## Credits and license
+
+Created by **Kristián Veselý**. This independent project is not an official product of M5Stack or the ZeroDesk authors. The app icon comes from ZeroDesk. The iPhone terminal uses [SwiftTerm](https://github.com/migueldeicaza/SwiftTerm).
 
 [MIT](LICENSE) © Kristián Veselý. Keep the copyright and permission notice in redistributed copies or substantial portions. See [Third-party notices](THIRD_PARTY.md) for ZeroDesk, the icon, SwiftTerm and Android dependencies.
