@@ -43,6 +43,9 @@ async def screen(r, w):
     viewers += 1
     try:
         await serve(r, w, frozen)
+    except ConnectionError:
+        # The client closed while a reply was being written. asyncio then drops its buffered close frame.
+        print("close", file=LOG)
     finally:
         viewers -= 1
 
