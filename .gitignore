@@ -11,8 +11,14 @@ DerivedData/
 .idea/
 .DS_Store
 *.log
+logs/
 *.mobileprovision
 *.p12
+*.p8
+*.pem
+*.key
+google-services.json
+*.zip
 *.jks
 *.keystore
 *.apk
