@@ -52,7 +52,7 @@ internal fun readInstallation(source: BufferedSource, password: String, progress
         if (next != current) { current = next; progress(next) }
     }
     fun percent(value: String) = (value.toFloatOrNull()?.takeIf { it.isFinite() } ?: 0f).coerceIn(0f, 100f) / 100f
-    fun redact(text: String) = text.replace(password, "•••").filterNot { it.isISOControl() }.take(240)
+    fun redact(text: String) = text.filterNot { it.isISOControl() }.replace(password, "•••").take(240)
     while (true) {
         val line = try { source.readUtf8LineStrict(65536) } catch (_: IOException) {
             throw FeatureFailure(R.string.feature_interrupted)

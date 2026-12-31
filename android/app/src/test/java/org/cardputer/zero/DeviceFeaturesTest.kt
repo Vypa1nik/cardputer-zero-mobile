@@ -55,6 +55,19 @@ class DeviceFeaturesTest {
         assertFalse(failure.detail.contains("test-secret"))
     }
 
+    @Test fun installErrorsMaskPasswordsInDisplayedText() {
+        val password = "sample-value"
+        for (line in listOf("E: missing sample-\tvalue\n[exit] 1", "[exit] missing sample-\tvalue")) {
+            val failure = assertThrows(FeatureFailure::class.java) {
+                readInstallation(Buffer().writeUtf8("$line\n"), password) {}
+            }
+            assertEquals(R.string.feature_install_error, failure.label)
+            assertTrue(failure.detail.contains("missing"))
+            assertFalse(failure.detail.contains(password))
+            assertFalse(failure.detail.any { it.isISOControl() })
+        }
+    }
+
     @Test fun wifiValidatesUtf8AndWpaKeys() {
         assertTrue(validWifi("š".repeat(16), ""))
         assertFalse(validWifi("š".repeat(17), ""))
