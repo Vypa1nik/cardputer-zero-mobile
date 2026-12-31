@@ -77,6 +77,18 @@ class DeviceFeaturesTest {
         assertFalse(validWifi("net", "gg".repeat(32)))
     }
 
+    // Bash 5.1 and later turn bracketed paste off in front of the first output line.
+    @Test fun wifiProtocolAcceptsTheMarkerAfterBracketedPaste() {
+        val exchange = WifiExchange("network", "secret-123", "admin-secret")
+        val sent = mutableListOf<String>()
+        fun receive(data: String) = exchange.receive(data) { sent.add(it) }
+        receive("\u001b[?2004h$ ")
+        receive(sent.single().trimEnd() + "\r\n")
+        assertEquals(1, sent.size)
+        receive("\u001b[?2004l\rZERO-GO\r\n")
+        assertEquals(2, sent.size)
+    }
+
     @Test fun wifiProtocolWaitsForReadyAndAcceptsOnlyCompleteResults() {
         val exchange = WifiExchange("my 'network", "secret-123", "admin-secret")
         val sent = mutableListOf<String>()

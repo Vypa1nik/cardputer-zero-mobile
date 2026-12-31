@@ -70,7 +70,8 @@ internal class WifiExchange(ssid: String, password: String, admin: String) {
         buffer += text
         if (buffer.length > 8192) throw FeatureFailure(R.string.feature_wifi_failed)
         while ('\n' in buffer) {
-            val line = buffer.substringBefore('\n').removeSuffix("\r")
+            // Bash 5.1 and later write "ESC[?2004l CR" in front of the first output line.
+            val line = buffer.substringBefore('\n').removeSuffix("\r").substringAfterLast('\r')
             buffer = buffer.substringAfter('\n')
             if (expected == "result") {
                 when {
