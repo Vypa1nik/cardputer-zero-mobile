@@ -1,6 +1,7 @@
 package org.cardputer.zero
 
 import java.util.UUID
+import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.runBlocking
 import okhttp3.*
 import okhttp3.MediaType.Companion.toMediaType
@@ -13,6 +14,7 @@ class PairingTest {
     private val owner = UUID.randomUUID().toString()
     private val secret = UUID.randomUUID().toString()
     private val code = (1000..9999).random().toString()
+    private var callTimeout = -1L
     private var status = 401
     private var type = "application/json"
     private var state = "waiting"
@@ -22,6 +24,7 @@ class PairingTest {
     private var canceled = false
     private val path = "/api/pair/"
     private val pairing = Pairing(client, client.http.newBuilder().addInterceptor { chain ->
+        callTimeout = chain.call().timeout().timeoutNanos()
         val req = chain.request()
         fun respond(body: String, vararg cookies: String, result: Int = 200) = Response.Builder()
             .request(req).code(result).protocol(Protocol.HTTP_1_1).message("")
@@ -42,6 +45,15 @@ class PairingTest {
             else -> error("Wrong path")
         }
     }.build())
+
+    @Test fun probeAndVerificationLimitTotalCallTime() = runBlocking {
+        pairing.probe()
+        assertTrue("Probe needs a total timeout", callTimeout in 1L..TimeUnit.SECONDS.toNanos(15))
+        status = 200
+        callTimeout = -1L
+        pairing.verify()
+        assertTrue("Verification needs a total timeout", callTimeout in 1L..TimeUnit.SECONDS.toNanos(15))
+    }
 
     @Test fun probeRequiresUnauthorizedJson() = runBlocking {
         pairing.probe()

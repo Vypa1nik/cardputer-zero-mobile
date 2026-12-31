@@ -1,6 +1,7 @@
 package org.cardputer.zero
 
 import java.io.IOException
+import java.util.concurrent.TimeUnit
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 import kotlinx.coroutines.suspendCancellableCoroutine
@@ -34,6 +35,8 @@ internal class Pairing(private val client: ZeroClient, private val http: OkHttpC
     private suspend fun call(builder: Request.Builder, expected: Int = 200): Reply =
         suspendCancellableCoroutine { continuation ->
             val call = http.newCall(builder.build())
+            // Bound the entire exchange, not just idle time between reads.
+            call.timeout().timeout(15, TimeUnit.SECONDS)
             continuation.invokeOnCancellation { call.cancel() }
             call.enqueue(object : Callback {
                 override fun onFailure(call: Call, e: IOException) {
