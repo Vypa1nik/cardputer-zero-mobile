@@ -10,7 +10,7 @@ A ZeroDesk session is a bearer credential. **Anyone with it and network access c
 
 ## Terminal output
 
-The iPhone terminal renders remote output with SwiftTerm 1.10.1. Untrusted output, including the contents of files printed by a trusted server, can cause a [crash](https://github.com/migueldeicaza/SwiftTerm/security/advisories/GHSA-9jmh-5x69-6m2p) or [excessive memory use](https://github.com/migueldeicaza/SwiftTerm/security/advisories/GHSA-5f3c-w4m7-9mfw). Avoid opening Terminal when the output may be untrusted. Tailscale protects traffic in transit; it does not make the output safe.
+The iPhone terminal renders remote output with SwiftTerm 1.21.0. That release fixes the published advisories about a [crash](https://github.com/migueldeicaza/SwiftTerm/security/advisories/GHSA-9jmh-5x69-6m2p) and [excessive memory use](https://github.com/migueldeicaza/SwiftTerm/security/advisories/GHSA-5f3c-w4m7-9mfw) that affected 1.10.1; update older builds. The app does not let the remote shell read or replace the phone’s clipboard. Terminal output is still untrusted input, including the contents of files printed by a trusted server. Tailscale protects traffic in transit; it does not make the output safe.
 
 ## Revoke access
 

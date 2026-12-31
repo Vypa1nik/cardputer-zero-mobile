@@ -26,13 +26,13 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-## SwiftTerm 1.10.1 (iOS terminal)
+## SwiftTerm 1.21.0 (iOS terminal)
 
-[SwiftTerm source and license](https://github.com/migueldeicaza/SwiftTerm/blob/5c83a9d214e7354697624c11deb4e488bdcfabad/LICENSE)
+[SwiftTerm source and license](https://github.com/migueldeicaza/SwiftTerm/blob/222bb3b8dfeeb64ebc37873f5564e5fd241fcbb5/LICENSE)
 
 MIT License
 
-Copyright (c) 2019-2022 Miguel de Icaza (https://github.com/migueldeicaza)
+Copyright (c) 2019-2026 Miguel de Icaza (https://github.com/migueldeicaza)
 Copyright (c) 2017-2019, The xterm.js authors (https://github.com/xtermjs/xterm.js)
 Copyright (c) 2014-2016, SourceLair Private Company (https://www.sourcelair.com)
 Copyright (c) 2012-2013, Christopher Jeffrey (https://github.com/chjj/)
