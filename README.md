@@ -16,7 +16,7 @@ The clients use SwiftUI on iOS and Jetpack Compose on Android. Both connect to [
 | :---: | :---: | :---: |
 | [![Setup with an empty Tailscale address field](docs/screenshots/ios-setup.png)](docs/screenshots/ios-setup.png) | [![Screen tab with a color test pattern, directional pad and OK button](docs/screenshots/ios-controls.png)](docs/screenshots/ios-controls.png) | [![Files tab showing example folders and file sizes](docs/screenshots/ios-files.png)](docs/screenshots/ios-files.png) |
 
-Captured on a physical iPhone using an offline build. The display shows a test pattern and the file list contains sample data. Select an image to open it at full size.
+These images show setup, a test pattern and sample files. They are not evidence of a live connection. The included `OfflineDemo` runs only in a Debug build on the iOS Simulator with the launch argument `demo`.
 
 ## Android screenshots
 
@@ -24,7 +24,7 @@ Captured on a physical iPhone using an offline build. The display shows a test p
 | :---: | :---: | :---: |
 | [![Connect with an empty address field](docs/screenshots/android-setup.png)](docs/screenshots/android-setup.png) | [![Color bars above the Android keypad](docs/screenshots/android-controls.png)](docs/screenshots/android-controls.png) | [![Sample folders and files with per-item actions](docs/screenshots/android-files.png)](docs/screenshots/android-files.png) |
 
-These are the app’s Jetpack Compose screens rendered offline on a Mac with Robolectric, not captures from a physical Android phone. The color bars and files are examples. [See the sleeping display](docs/screenshots/android-sleep.png) for the wake prompt that appears over a black frame. The keypad stays available.
+These are offline examples of the Android screens, not captures from a physical Android phone. The color bars and files are sample data. [See the sleeping display](docs/screenshots/android-sleep.png) for the wake prompt that appears over a black frame. The keypad stays available.
 
 ## Interface
 
@@ -45,7 +45,7 @@ The bottom bar separates the live controls from the tools you use to manage the 
 - A CardputerZero with [ZeroDesk CP0](https://github.com/richardhxwang/ZeroDesk/releases) running and authentication enabled.
 - [Tailscale](https://tailscale.com/download) on the Zero and the phone, with permission to reach the ZeroDesk port (default `8686`).
 - Physical access to the Zero for the first pairing. You confirm the request on its keyboard.
-- A Mac with Xcode for the iPhone app, or an Android SDK and JDK for the Android app. Both builds use one local configuration file.
+- A Mac with Xcode for the iPhone app, or an Android SDK and JDK for the Android app. Both builds read the same optional local configuration file.
 
 ## Build your copy
 
@@ -59,7 +59,7 @@ cd cardputer-zero-mobile
 cp Local.xcconfig.example Local.xcconfig
 ```
 
-Edit **only `Local.xcconfig`**, which Git ignores. The two build systems read the same simple `KEY = value` format. No quotes, expressions, comments at the end of a value, or credentials. `Config.xcconfig` supplies defaults. Choose distinct, unique identifiers that do not replace an installed app. You only need the values for your platform.
+For a local build, edit **only `Local.xcconfig`**, which Git ignores. The tests and unsigned builds below also work with the checked-in defaults. First builds need internet access to resolve dependencies. The two build systems read the same simple `KEY = value` format. No quotes, expressions, comments at the end of a value, or credentials. `Config.xcconfig` supplies defaults. Choose distinct, unique identifiers that do not replace an installed app. You only need the values for your platform.
 
 | Setting | Meaning |
 | --- | --- |
@@ -71,7 +71,7 @@ Edit **only `Local.xcconfig`**, which Git ignores. The two build systems read th
 
 ### iPhone
 
-Use a Mac with full Xcode 16 or newer selected, the iOS SDK, Git and Python 3.9+. The target requires **iOS 17+**. From the repository root:
+Use a Mac with full Xcode selected, the iOS SDK, Git and Python 3.9+. The project format requires Xcode 16 or newer; use a current version for the SDK and Swift packages. The target requires **iOS 17+**. From the repository root:
 
 ```sh
 ZERO_SLOW=1 ./Tools/test.sh
@@ -79,11 +79,11 @@ ZERO_SLOW=1 ./Tools/test.sh
 open ios/CardputerZero.xcodeproj
 ```
 
-The script builds an unsigned Release app; it does not install it. For your phone, add your account in Xcode Settings, use the matching team in `Local.xcconfig`, connect and unlock the phone, enable Developer Mode if prompted, choose the **CardputerZero** scheme and the phone, then press Run. Trust your developer certificate in Settings if required. **Free Apple ID provisioning lasts seven days.** Run from Xcode again to renew. Never commit signing material.
+The script builds an unsigned Release app; it does not install it. For your phone, add your account in Xcode Settings, use the matching team in `Local.xcconfig`, connect and unlock the phone, enable Developer Mode if prompted, choose the **CardputerZero** scheme and the phone, then press Run. Trust your developer certificate in Settings if required. Personal Team provisioning expires; run from Xcode again to renew it. Never commit signing material.
 
 ### Android
 
-The app requires **Android 8.0 (API 26) or newer**. For a command-line build, install JDK 21, Android SDK Platform 35, Build Tools 35.0.0 and Python 3.9+. Set `JAVA_HOME` and `ANDROID_HOME` in your shell. You need platform-tools (`adb`) to install on a phone, not to compile. On macOS or Linux, start in the repository root:
+The app requires **Android 8.0 (API 26) or newer**. For a command-line build, install JDK 21, Android SDK Platform 35, Build Tools 35.0.0 and Python 3.9+. Accept the SDK licenses in SDK Manager. The test fixtures also require Bash and a usable local PTY. Set `JAVA_HOME` and `ANDROID_HOME` in your shell. You need platform-tools (`adb`) to install on a phone, not to compile. On macOS or Linux, start in the repository root:
 
 ```sh
 python3 Tools/test.py android
@@ -106,35 +106,36 @@ If Gradle cannot create a lock file under `~/.gradle`, check for missing cache d
 
 ## Compatibility
 
-The tag and release lists were checked on 2026-12-31. The latest tagged stable release was **0.4.3**; **0.5.0-beta** was a prerelease. The table distinguishes the earlier private client from this public port. A mock checks specific protocol behavior, not an entire server version.
+On 2026-12-31 the latest stable ZeroDesk release was **0.4.3**; **0.5.0-beta** was a prerelease. No physical test of this client is tied to a specific server tag. A mock checks specific protocol behavior, not an entire server version.
 
 | ZeroDesk | Upstream source | Physical device evidence | Loopback coverage |
 | --- | --- | --- | --- |
-| [0.4.2](https://github.com/richardhxwang/ZeroDesk/blob/v0.4.2/agent/pair.go) | Compare code, then OK | Original iPhone client verified by the author; see the public client check below | Legacy challenge, approval, authenticated requests, stale first frame |
+| [0.4.2](https://github.com/richardhxwang/ZeroDesk/blob/v0.4.2/agent/pair.go) | Compare code, then OK | Not verified for this port | Legacy challenge, approval, authenticated requests, stale first frame |
 | [0.4.3](https://github.com/richardhxwang/ZeroDesk/blob/v0.4.3/agent/pair.go) | Same pairing handler as 0.4.2 | Not verified | Same shared legacy fixture, not a separate server installation |
 | [0.5.0-beta](https://github.com/richardhxwang/ZeroDesk/blob/v0.5.0-beta/agent/pair.go) | `confirm: code` by default, configurable `ok`; [30-day sliding session](https://github.com/richardhxwang/ZeroDesk/blob/v0.5.0-beta/agent/sessions.go) | Not verified | Both confirmation modes, waiting, approval, cleared cookies and authenticated request; no 30-day endurance test |
 
-**Physical iPhone check (1.0.0, build 1).** The author paired the Release app with a real CardputerZero over Tailscale. Arrow taps moved the menu selection on both displays, including after leaving and reopening Screen. This exercised HTTP pairing and the live WebSocket with the scoped ATS exception. The server tag was not recorded for this run, so the result is not attributed to a specific release.
+**Physical iPhone check (1.0.0, build 1).** The author reports pairing the Release app with a real CardputerZero over Tailscale. Arrow taps moved the menu selection on both displays, including after leaving and reopening Screen. This exercised HTTP pairing and the live WebSocket with the scoped ATS exception. The server tag was not recorded for this run, so the result is not attributed to a specific release.
 
-**Other checks.** Android was tested on the JVM and its Compose screens were rendered on a Mac. No physical Android run is claimed. Store installation and Wi-Fi saving were tested only with local fixtures.
+**Other checks.** Android unit tests run on the JVM. The Android app has not been tested on a physical phone. Store installation and Wi-Fi saving are covered by local fixtures, not verified here on hardware.
 
 ## Make it yours
 
 - **Name, identity and version:** use the one local override above. Never put an endpoint, access key or password there.
 - **Icon:** replace `ios/CardputerZero/Assets.xcassets/AppIcon.appiconset/icon-1024.png` with one opaque 1024 × 1024 PNG; both builds use this source. Strip metadata and preserve any required notices.
 - **Appearance:** edit `Theme.swift` under `ios/CardputerZero/` or `Theme.kt` in the Android app. Keep UI text in the English String Catalog and Android string resources.
-- **Tabs:** edit `AppTab.enabled` in [AppTab.swift](ios/CardputerZero/AppTab.swift) or `Tab.enabled` in [MainActivity.kt](android/app/src/main/java/org/cardputer/zero/MainActivity.kt). To hide Terminal, use `static let enabled: [AppTab] = [.screen, .apps, .files, .zero]` or `val enabled = listOf(SCREEN, APPS, FILES, ZERO)`. Keep Screen and Zero for navigation and connection settings. To add a tab, define its case, localized label, icon and view in the same navigation file. No protocol changes are needed.
+- **Tabs:** edit `AppTab.enabled` in [AppTab.swift](ios/CardputerZero/AppTab.swift) or `Tab.enabled` in [MainActivity.kt](android/app/src/main/java/org/cardputer/zero/MainActivity.kt). To hide Terminal, use `static let enabled: [AppTab] = [.screen, .apps, .files, .zero]` or `val enabled = listOf(SCREEN, APPS, FILES, ZERO)`. Keep Screen and Zero for navigation and connection settings. For a new tab, update the enum, localized resources and view selection, including the simulator demo switch on iOS. Hiding a tab changes navigation, not permissions.
 - **Core:** `Packages/ZeroKit` is a local Swift package; UI code belongs in `ios/`. Android is a Kotlin/Compose client. The two implementations share the protocol fixtures in `Tools/`, not a cross-platform UI wrapper.
 
 ## Troubleshooting and limits
 
+- **iPhone terminal:** SwiftTerm 1.10.1 has [known issues handling untrusted output](SECURITY.md#terminal-output). Avoid the Terminal tab if you cannot trust everything printed by the remote shell, including file contents.
 - **Cannot connect:** verify that both peers are online, the IP belongs to your Zero, port 8686 is reachable and ZeroDesk is running with authentication. A browser page, a redirect or HTML error is not an API response. Never work around errors by allowing all HTTP loads.
 - **Approval timed out or session rejected:** check the prompt on the physical Zero, cancel any stale request and pair again. Only one active Zero at a time is supported. Credentials are scoped to the endpoint. A multi-device switcher is a possible future extension.
 - **Black frame:** the Zero may have turned its display off. Press a key to wake it. The timeout is **Dark Time** in the Zero menu. Consider the current menu selection before pressing OK.
-- **First frame looks old:** on 0.4.2 the client deliberately opens a second stream to wake capture. An adaptive key-release pulse (code 766) requests fresher frames during activity and backs off under load. A quiet screen should continue answering pings.
+- **First frame looks old:** both clients open overlapping streams to work around stale frames seen with 0.4.2. They do not detect the server version. An adaptive key-release pulse (code 766) requests fresher frames during activity and backs off under load. A quiet screen should continue answering pings.
 - **Files:** deletion means moving to Trash. If the device cannot move an item there, the client must not permanently delete it instead. Terminal commands are not covered by this safeguard.
-- **Xcode:** If you see `could not build Objective-C module 'SwiftShims'`, check the cache location. SwiftTerm is pinned to 1.10.1 to avoid the newer Metal toolchain requirement. Use the scripts if the global Swift/Clang module cache is unavailable. They put the cache in `build/mc`.
-- **Testing:** use [the mock runner](CONTRIBUTING.md) for Wi-Fi and store tests, never a real install or a real password. The loopback server and its test-only connection path are not part of the app.
+- **Xcode:** If you see `could not build Objective-C module 'SwiftShims'`, check the cache location. The project pins SwiftTerm to 1.10.1. Use the scripts if the global Swift/Clang module cache is unavailable. They put the cache in `build/mc`.
+- **Testing:** use [the mock runner](CONTRIBUTING.md) for Wi-Fi and store tests, never a real install or a real password. The loopback server is a separate test tool. The app’s address field does not accept loopback.
 
 ## For developers
 
